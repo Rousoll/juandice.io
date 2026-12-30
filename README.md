@@ -1,103 +1,11 @@
+# Eye yellowness meter (experimental)
 
-```markdown
-# Jaundice Eye Detection - Dataset Preparation & Preprocessing
+A learning experiment, not a medical test. Everything runs in the browser and photos are not uploaded.
 
-This project is focused on preparing a medical image dataset for detecting jaundice from eye images. It includes splitting datasets into training and validation sets, extracting eyes from facial images using Haar cascades, and formatting the data for machine learning models.
+1. MediaPipe Face Mesh (Apache-2.0, in `mediapipe/`) finds the eye.
+2. `eyemodel.js` takes the colour of the eye white, and white paper in the photo can correct for the light.
+3. A small logistic model compares that colour with labelled photos.
 
-'''
-'''
-## 📁 Directory Structure
+Test: leave-one-out on 39 web images (20 yellow, 19 ordinary) got 34 right and missed 4 yellow eyes. The set is far too small for medical use.
 
-Before running the script, structure your dataset like this:
-
-
-
-dataset/
-├── Jaundice/
-│   ├── img1.jpg
-│   ├── img2.jpg
-│   └── ...
-├── Normal/
-│   ├── img1.jpg
-│   ├── img2.jpg
-│   └── ...
-```
-```
-
-After processing, you'll get:
-
-train/
-├── Jaundice/
-├── Normal/
-
-val/
-├── Jaundice/
-├── Normal/
-```
-````
-
-## 📦 Requirements
-
-Make sure you have the following Python packages installed:
-
-```bash
-pip install opencv-python
-pip install numpy
-pip install pillow
-pip install tensorflow
-````
-
----
-
-## 🚀 How to Run
-
-1. Place your dataset inside folders named `Jaundice` and `Normal`.
-2. Run the class in `data_processing.py`
-   **OR**
-3. Run the preprocessing script:
-
-```bash
-python data_preprocessing_haar.py
-```
-
-This will:
-
-* Split the data into training and validation sets (default 80/20 split)
-* Copy images to new `train/` and `val/` directories
-* Provide utility functions to extract and prepare eye regions for model input
-
----
-
-## 📌 Functions Overview
-
-### `split_and_copy(src_dir, train_base_dir, val_base_dir, split_ratio)`
-
-Splits images into train and validation folders while keeping class labels.
-
-### `extract_eyes(image_path)`
-
-Uses Haar cascades to detect eyes and return them as cropped PIL images.
-
-### `prepare_eye_for_model(eye_img)`
-
-Resizes and normalizes eye images to prepare for model input.
-
----
-
-## 🧠 Next Step
-
-After preprocessing, the images are ready for training a CNN or any other classification model to detect jaundice based on eye images.
-
----
-
-## 📝 Notes
-
-* The current method uses OpenCV's Haar cascade for eye detection, which may not work well in poor lighting or occlusions.
-* Make sure your dataset has clear eye visibility to improve model performance.
-
----
-
-## 👨‍💻 Author
-
-Developed by **Rousol Sabobeh**
-
+Retrain: `npm i jpeg-js && node training/train_eye.js <folder with Normal/ and Juandice/>`. The photos are not in this repository.
