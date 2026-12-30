@@ -1,59 +1,87 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jaundice Eye Checker</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 2rem auto; padding: 1rem; }
-    h1 { text-align: center; }
-    #result { margin-top: 1rem; font-weight: bold; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قياس اصفرار العين</title>
+<meta name="description" content="تجربة تشرح كيف يقرأ الحاسوب لون بياض العين من صورة.">
+<meta name="theme-color" content="#1C2043">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="stylesheet" href="brand.css">
+<style>.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.vh:focus-visible+*{outline:3px solid var(--mandarin)}.stage{background:var(--page);border-radius:22px;min-height:260px;display:grid;place-items:center;overflow:hidden;text-align:center}.stage p{padding:26px;max-width:26em}.stage canvas{width:100%;height:auto;cursor:crosshair;touch-action:manipulation}.meter{position:relative;height:34px;border-radius:99px;margin-top:26px;background:linear-gradient(to right,#FBFAF6,#F3E7A8,#E3BC3A)}[dir=rtl] .meter{background:linear-gradient(to left,#FBFAF6,#F3E7A8,#E3BC3A)}.meter i{position:absolute;top:-9px;width:12px;height:52px;border-radius:9px;background:var(--navy);transform:translateX(-50%)}[dir=rtl] .meter i{transform:translateX(50%)}.ends{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-top:12px!important}#res>*+*{margin-top:12px}.chipc{display:inline-block;width:54px;height:54px;border-radius:18px;border:4px solid #fff}</style>
 </head>
-<body>
-  <h1>Check Eye for Jaundice or Infection</h1>
-  <input type="file" id="imageUpload" accept="image/*" />
-  <button id="uploadBtn">Upload & Analyze</button>
-
-  <div id="result"></div>
-
-  <script>
-    const uploadBtn = document.getElementById('uploadBtn');
-    const imageUpload = document.getElementById('imageUpload');
-    const resultDiv = document.getElementById('result');
-
-    uploadBtn.addEventListener('click', () => {
-      if (!imageUpload.files.length) {
-        alert('Please select an image first.');
-        return;
-      }
-
-      const file = imageUpload.files[0];
-      const formData = new FormData();
-      formData.append('image', file);
-
-      resultDiv.textContent = 'Analyzing...';
-
-      // Change this URL to your backend API URL after deployment
-      const apiUrl = 'https://rousoll.github.io/juandice.io/app.py';
-
-      fetch(apiUrl, {
-        method: 'POST',
-        body: formData
-      })
-      .then(response => response.json())
-      .then(data => {
-        if (data.error) {
-          resultDiv.textContent = `Error: ${data.error}`;
-        } else {
-          resultDiv.textContent = `Prediction: ${data.prediction} (Confidence: ${data.confidence})`;
-        }
-      })
-      .catch(err => {
-        resultDiv.textContent = 'Failed to connect to the backend server.';
-        console.error(err);
-      });
-    });
-  </script>
+<body data-title-ar="قياس اصفرار العين" data-title-en="Eye yellowness meter">
+<header class="head">
+  <div class="wrap">
+    <div class="top"><img src="img/rousol-logo-white.svg" width="185" height="129" alt="رُسل"><button class="btn line" id="lang" type="button" aria-label="Switch to English">EN</button></div>
+    <div class="head-text"><h1><span class="ar">قياس اصفرار العين</span><span class="en">Eye yellowness meter</span></h1><p class="sub"><span class="ar">تجربة تشرح كيف يقرأ الحاسوب لون بياض العين من صورة.</span><span class="en">An experiment in how a computer reads the colour of the eye from a photo.</span></p><span class="flag"><span class="ar">تجريبي</span><span class="en">Experimental</span></span></div>
+  </div>
+</header>
+<main class="wrap">
+<div class="note"><p><b><span class="ar">هذه تجربة تعليمية، وليست فحصًا طبيًا.</span><span class="en">This is a learning experiment, not a medical test.</span></b> <span class="ar">الأداة تقيس لون نقطة في صورة، ولا تستطيع أن تثبت وجود يرقان أو تنفيه. إذا لاحظت اصفرارًا في العين أو الجلد، خصوصًا عند مولود، راجع طبيبًا بسرعة مهما كانت النتيجة هنا.</span><span class="en">It measures the colour of a spot in a photo. It cannot tell you that you have jaundice, or that you do not. If you notice yellow eyes or skin, especially in a newborn, see a doctor promptly, whatever the result here.</span></p></div>
+<div class="two">
+  <section class="box">
+    <div class="row"><label class="btn" for="file" style="margin:0"><span class="ar">اختر صورة</span><span class="en">Choose a photo</span></label><input type="file" id="file" accept="image/*" class="vh"><button class="btn line" id="demo" type="button"><span class="ar">جرّب على رسم</span><span class="en">Try a drawing</span></button></div>
+    <div id="stage" class="stage"><p id="empty" class="mute"><span class="ar">صوّر العين في ضوء النهار ودون فلاتر، وضع ورقة بيضاء بجانب الوجه.</span><span class="en">Take the photo in daylight with no filters, with a sheet of white paper beside the face.</span></p><canvas id="cv" tabindex="0" hidden></canvas></div>
+    <div class="tabs" role="group" aria-label="النقطة" id="modes" hidden><button type="button" data-mode="ref" aria-pressed="true"><span class="ar">١. الورقة البيضاء</span><span class="en">1. White paper</span></button><button type="button" data-mode="eye" aria-pressed="false"><span class="ar">٢. بياض العين</span><span class="en">2. White of the eye</span></button></div>
+    <p id="hint" role="status"></p>
+    <button class="btn line" id="skip" type="button" hidden><span class="ar">لا توجد ورقة بيضاء</span><span class="en">I have no white paper</span></button>
+  </section>
+  <section class="box b"><h2><span class="ar">لون بياض العين</span><span class="en">Colour of the eye white</span></h2>
+    <div class="meter" aria-hidden="true"><i id="pin" hidden></i></div>
+    <div class="ends"><span><span class="ar">أبيض</span><span class="en">White</span></span><span><span class="ar">أصفر</span><span class="en">Yellow</span></span></div>
+    <div id="res" aria-live="polite"><p><span class="ar">اختر صورة لتبدأ القياس.</span><span class="en">Choose a photo to start measuring.</span></p></div>
+    <p class="mute"><span class="ar">الصورة تبقى على جهازك، ولا تُرفع إلى أي خادم.</span><span class="en">The photo stays on your device and is not sent to a server.</span></p>
+  </section>
+</div>
+<section class="box" style="margin-top:22px"><h2><span class="ar">لماذا قد يخطئ القياس؟</span><span class="en">Why can the measurement be wrong?</span></h2><p><span class="ar">إضاءة المصباح الأصفر تجعل أي عين تبدو صفراء، والفلاتر قد تخفي الاصفرار. الورقة البيضاء تساعد على تصحيح لون الإضاءة، لكنها لا تجعل النتيجة طبية. والطبيب يحتاج تحليل دم ليقيس اليرقان.</span><span class="en">A yellow lamp makes any eye look yellow, and a filter can hide it. White paper helps correct for the light, but does not make the result medical. A doctor needs a blood test to measure jaundice.</span></p></section>
+</main>
+<footer class="foot"><div class="wrap"><span><span class="ar">من تطوير رُسل سبوبه</span><span class="en">Built by Rousol Sabobeh</span></span><span class="row" style="gap:22px"><a href="https://rousoll.github.io/portfolio.io/"><span class="ar">موقعي</span><span class="en">My website</span></a><a href="https://linkedin.com/in/rousol-sabobeh" target="_blank" rel="noopener"><span class="ar">لينكدإن</span><span class="en">LinkedIn</span></a></span></div></footer>
+<script src="brand.js"></script>
+<script src="colour.js"></script>
+<script>
+var cv = $('cv'), cx = cv.getContext('2d', {willReadFrequently: true}), base = null, pts = {}, mode = 'ref', cur = null, skipped = false, message = null;
+function start(src, w, h){
+  var k = Math.min(1, 900 / Math.max(w, h)); cv.width = Math.round(w * k); cv.height = Math.round(h * k); cx.drawImage(src, 0, 0, cv.width, cv.height);
+  base = cx.getImageData(0, 0, cv.width, cv.height); pts = {}; skipped = false; message = null; cur = {x: cv.width >> 1, y: cv.height >> 1}; cv.hidden = false; $('empty').hidden = true; $('modes').hidden = false; setMode('ref');
+}
+function setMode(m){ mode = m; document.querySelectorAll('[data-mode]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === m); }); draw(); }
+function rad(){ return Math.max(3, Math.round(Math.max(cv.width, cv.height) * .009)); }
+function ring(p, col){ var r = rad() + 5; cx.lineWidth = 7; cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 7); cx.stroke(); cx.lineWidth = 4; cx.strokeStyle = col; cx.stroke(); }
+function draw(){
+  if (!base) return; cx.putImageData(base, 0, 0); if (pts.ref) ring(pts.ref, '#1C2043'); if (pts.eye) ring(pts.eye, '#EC6A37');
+  if (document.activeElement === cv && cur) { cx.strokeStyle = '#1C2043'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(cur.x - 14, cur.y); cx.lineTo(cur.x + 14, cur.y); cx.moveTo(cur.x, cur.y - 14); cx.lineTo(cur.x, cur.y + 14); cx.stroke(); }
+  $('hint').textContent = message ? message() : mode === 'ref' ? T('اضغط على الورقة البيضاء في الصورة.', 'Tap the white paper in the photo.') : T('اضغط على بياض العين، بعيدًا عن العروق واللمعة.', 'Tap the white of the eye, away from veins and shine.');
+  $('skip').hidden = mode !== 'ref' || !!pts.ref; show();
+}
+function pick(x, y){
+  var d = disc(base, Math.round(x), Math.round(y), rad()); message = null;
+  if (mode === 'ref') { var l = lab(d.rgb).L; if (l < 45 || Math.min.apply(0, d.rgb) > .985) { message = function(){ return l < 45 ? T('هذه النقطة غامقة. اختر جزءًا أفتح من الورقة.', 'This spot is dark. Pick a brighter part of the paper.') : T('هذه النقطة مضيئة جدًا. اختر جزءًا أقل لمعانًا.', 'This spot is overexposed. Pick a part with less glare.'); }; draw(); return; } }
+  pts[mode] = {x: x, y: y, d: d}; if (mode === 'ref') { skipped = false; setMode('eye'); } else draw();
+}
+function show(){
+  var pin = $('pin'), box = $('res'); if (!pts.eye) { pin.hidden = true; box.textContent = ''; box.appendChild(p(base ? T('بانتظار النقطة على بياض العين.', 'Waiting for a spot on the eye white.') : T('اختر صورة لتبدأ القياس.', 'Choose a photo to start measuring.'))); return; }
+  var m = measure(pts.eye.d, pts.ref && pts.ref.d); box.textContent = '';
+  if (m.poor) { pin.hidden = true; box.appendChild(p({dark: T('النقطة غامقة، فالقياس غير موثوق. جرّب صورة بضوء أفضل.', 'The spot is too dark to measure. Try a photo in better light.'), bright: T('النقطة لامعة جدًا، فالقياس غير موثوق. اختر مكانًا دون لمعة.', 'The spot is overexposed. Pick a place without shine.'), mixed: T('النقطة تجمع أكثر من لون. اختر مكانًا صافيًا من بياض العين.', 'The spot mixes several colours. Pick a clear part of the eye white.')}[m.poor], 'err')); return; }
+  pin.hidden = false; pin.style.insetInlineStart = Math.min(97, Math.max(3, m.b / 50 * 100)) + '%';
+  var h = document.createElement('h3'); h.textContent = [T('اللون قريب من الأبيض', 'Close to white'), T('اللون يميل قليلًا إلى الأصفر', 'Slightly yellow'), T('اللون أصفر بوضوح', 'Clearly yellow')][m.level];
+  var c = document.createElement('span'); c.className = 'chipc'; c.style.background = m.css; c.setAttribute('role', 'img'); c.setAttribute('aria-label', T('لون النقطة', 'Spot colour')); box.append(c, h, p(T('درجة الاصفرار ', 'Yellowness ') + N(m.b, 0) + T(' على مقياس اللون b*.', ' on the b* colour scale.')));
+  if (!pts.ref) box.appendChild(p(T('القياس دون ورقة بيضاء، فلون الإضاءة قد يغيّر النتيجة كثيرًا.', 'Measured without white paper, so the light may change the result a lot.'), 'err'));
+  box.appendChild(p(m.level ? T('الاصفرار قد يكون من الإضاءة، وقد يكون حقيقيًا. إذا كنت تراه بعينك أيضًا، راجع طبيبًا بسرعة.', 'The yellow may come from the light, or it may be real. If you can see it yourself too, see a doctor promptly.') : T('هذا لا ينفي وجود يرقان. إذا كانت لديك أعراض أو كنت قلقًا، راجع طبيبًا.', 'This does not rule out jaundice. If you have symptoms or are worried, see a doctor.')));
+}
+function p(t, c){ var e = document.createElement('p'); e.textContent = t; if (c) e.className = c; return e; }
+cv.addEventListener('click', function(e){ var r = cv.getBoundingClientRect(); cur = {x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height}; pick(cur.x, cur.y); });
+cv.addEventListener('keydown', function(e){ var s = e.shiftKey ? 25 : 6, m = {ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s]}[e.key]; if (m) { e.preventDefault(); cur.x = Math.min(cv.width - 1, Math.max(0, cur.x + m[0])); cur.y = Math.min(cv.height - 1, Math.max(0, cur.y + m[1])); draw(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(cur.x, cur.y); } });
+cv.addEventListener('focus', draw); cv.addEventListener('blur', draw);
+document.querySelectorAll('[data-mode]').forEach(function(b){ b.addEventListener('click', function(){ message = null; setMode(b.dataset.mode); }); });
+$('skip').addEventListener('click', function(){ skipped = true; message = null; setMode('eye'); });
+$('file').addEventListener('change', function(){ var f = this.files[0]; if (!f) return; var u = URL.createObjectURL(f), i = new Image(); i.onload = function(){ start(i, i.naturalWidth, i.naturalHeight); URL.revokeObjectURL(u); }; i.onerror = function(){ URL.revokeObjectURL(u); $('hint').textContent = T('تعذّر فتح هذه الصورة. جرّب صورة JPG أو PNG.', 'This image could not be opened. Try a JPG or PNG.'); }; i.src = u; this.value = ''; });
+$('demo').addEventListener('click', function(){
+  var c = document.createElement('canvas'); c.width = 840; c.height = 520; var x = c.getContext('2d'); x.fillStyle = '#D9A37E'; x.fillRect(0, 0, 840, 520); x.fillStyle = '#F1E9D8'; x.fillRect(600, 330, 200, 160);
+  x.save(); x.beginPath(); x.moveTo(70, 210); x.quadraticCurveTo(320, -20, 570, 210); x.quadraticCurveTo(320, 400, 70, 210); x.fillStyle = '#EAD27C'; x.fill(); x.clip(); x.fillStyle = '#5A3A22'; x.beginPath(); x.arc(320, 190, 92, 0, 7); x.fill(); x.fillStyle = '#17120F'; x.beginPath(); x.arc(320, 190, 40, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(350, 160, 15, 0, 7); x.fill(); x.restore();
+  x.lineWidth = 12; x.strokeStyle = '#3A241A'; x.beginPath(); x.moveTo(70, 210); x.quadraticCurveTo(320, -20, 570, 210); x.stroke(); start(c, 840, 520);
+});
+langHooks.push(function(){ if (base) draw(); else show(); cv.setAttribute('aria-label', T('الصورة. حرّك المؤشر بالأسهم واضغط Enter للاختيار.', 'The photo. Move the pointer with the arrow keys and press Enter to pick.')); }); startLang();
+</script>
 </body>
 </html>

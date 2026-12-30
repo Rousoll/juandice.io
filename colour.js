@@ -1,0 +1,10 @@
+/* Colour maths: sRGB to CIE Lab. b is the blue-to-yellow axis, so a higher b means more yellow. */
+function lin(v){ v /= 255; return v > .04045 ? Math.pow((v + .055) / 1.055, 2.4) : v / 12.92; }
+function gam(v){ v = Math.min(1, Math.max(0, v)); return 255 * (v > .0031308 ? 1.055 * Math.pow(v, 1 / 2.4) - .055 : 12.92 * v); }
+function lab(l){ function f(t){ return t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; } var x = f((.4124 * l[0] + .3576 * l[1] + .1805 * l[2]) / .9505), y = f(.2126 * l[0] + .7152 * l[1] + .0722 * l[2]), z = f((.0193 * l[0] + .1192 * l[1] + .9505 * l[2]) / 1.089); return {L: 116 * y - 16, a: 500 * (x - y), b: 200 * (y - z)}; }
+/* average linear colour of a disc, with how much brightness varies inside it */
+function disc(img, cx, cy, r){ var s = [0, 0, 0], n = 0, Ls = []; for (var y = Math.max(0, cy - r); y <= Math.min(img.height - 1, cy + r); y++) for (var x = Math.max(0, cx - r); x <= Math.min(img.width - 1, cx + r); x++) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) { var i = (y * img.width + x) * 4, c = [lin(img.data[i]), lin(img.data[i + 1]), lin(img.data[i + 2])]; s[0] += c[0]; s[1] += c[1]; s[2] += c[2]; Ls.push(lab(c).L); n++; } var m = Ls.reduce(function(a, b){ return a + b; }, 0) / n; return {rgb: s.map(function(v){ return v / n; }), spread: Math.sqrt(Ls.reduce(function(a, b){ return a + (b - m) * (b - m); }, 0) / n)}; }
+/* scale each channel so the white reference becomes neutral */
+function balance(rgb, ref){ if (!ref) return rgb; var y = .2126 * ref[0] + .7152 * ref[1] + .0722 * ref[2]; return rgb.map(function(v, i){ return v * y / Math.max(ref[i], .001); }); }
+function measure(eye, ref){ var c = balance(eye.rgb, ref && ref.rgb), l = lab(c), poor = l.L < 35 ? 'dark' : l.L > 98 ? 'bright' : eye.spread > 9 ? 'mixed' : null; return {b: l.b, L: l.L, poor: poor, level: l.b < 12 ? 0 : l.b < 25 ? 1 : 2, css: 'rgb(' + c.map(function(v){ return Math.round(gam(v)); }).join(',') + ')'}; }
+if (typeof module !== 'undefined') module.exports = {lab: lab, lin: lin, disc: disc, measure: measure};
